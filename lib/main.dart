@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 void main(){
   runApp(calculator());
@@ -31,6 +32,19 @@ class _calculator_pageState extends State<calculator_page> {
 
 
   String result = "Result";
+
+  Future<void> addNumbers() async {
+      String a = firstController.text;
+      String b = secondController.text;
+      final response = await http.get(
+        Uri.parse('http://10.0.2.2:9191/add?a=$a&b=$b'),
+      );
+      if(response.statusCode == 200){
+        setState(() {
+          result = response.body;
+        });
+      }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,22 +104,14 @@ class _calculator_pageState extends State<calculator_page> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                        ElevatedButton(onPressed: (){
-                        setState(() {
-                          int n1 = int.parse(firstController.text);
-                          int n2 = int.parse(secondController.text);
-                          int sum = n1 + n2;
-                          result = sum.toString();
-                        });
-                      }, child: Text("Add")),
+                        ElevatedButton(onPressed: addNumbers, child: Text("Add")),
 
-                    ElevatedButton(onPressed: (){
-                      setState(() {
-                        int n1 = int.parse(firstController.text);
-                        int n2 = int.parse(secondController.text);
-                        int sub = n1 - n2;
-                        result = sub.toString();
-                      });
+                    ElevatedButton(onPressed: (){setState(() {
+                      int n1 = int.parse(firstController.text);
+                      int n2 = int.parse(secondController.text);
+                      int mul = n1 - n2;
+                      result = mul.toString();
+                    });
                     }, child: Text("Sub")),
 
                     ElevatedButton(onPressed: (){
